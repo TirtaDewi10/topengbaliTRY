@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <title>WebGIS Sebaran Topeng Bali</title>
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+        <link rel="stylesheet" href="css/style.css">
+    </head>
+    <body>
+        <div class="search-container">
+            <input type="text" id="search" placeholder="Cari Koleksi Topeng..." style="width:200px;">
+        </div>
+        <div id="map"></div>
+        
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        <script src="layers/topeng.js"></script>
+        <script>
+            var map = L.map('map').setView([-8.45, 115.1], 9);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+            var layer_Topeng = L.geoJson(json_Topeng_1, {
+                onEachFeature: function (feature, layer) {
+                    var popupContent = '<b>' + feature.properties.nama + '</b><br>' +
+                                     'Lokasi: ' + feature.properties.lokasi + '<br>' +
+                                     '<img src="foto/' + feature.properties.id + '.jpg" class="popup-image" onerror="this.src='https://via.placeholder.com/150?text=No+Image'"><br>' +
+                                     feature.properties.deskripsi;
+                    layer.bindPopup(popupContent);
+                }
+            }).addTo(map);
+
+            document.getElementById('search').addEventListener('input', function(e) {
+                var s = e.target.value.toLowerCase();
+                layer_Topeng.eachLayer(function(l) {
+                    var p = l.feature.properties;
+                    if (p.nama.toLowerCase().includes(s) || p.lokasi.toLowerCase().includes(s)) {
+                        l.addTo(map);
+                    } else {
+                        map.removeLayer(l);
+                    }
+                });
+            });
+        </script>
+    </body>
+</html>
